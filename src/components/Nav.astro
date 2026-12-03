@@ -75,30 +75,46 @@ function isActive(href: string) {
   const burger = document.getElementById('nav-burger');
   const menu   = document.getElementById('mobile-menu');
 
-  burger?.addEventListener('click', () => {
-    const isOpen = burger.getAttribute('aria-expanded') === 'true';
-    burger.setAttribute('aria-expanded', String(!isOpen));
-    menu?.setAttribute('aria-hidden', String(isOpen));
+  let lockedY = 0;
+
+  function setMenu(open: boolean) {
+    if (!burger || !menu) return;
+    if (open === (burger.getAttribute('aria-expanded') === 'true')) return;
+    burger.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
     // Closed menu sits off-screen; inert keeps Tab from landing on its invisible links
-    if (menu) menu.inert = isOpen;
-    burger.classList.toggle('is-open', !isOpen);
-    menu?.classList.toggle('is-open', !isOpen);
-    document.body.classList.toggle('menu-open', !isOpen);
+    menu.inert = !open;
+    burger.classList.toggle('is-open', open);
+    menu.classList.toggle('is-open', open);
+    document.body.classList.toggle('menu-open', open);
+
+    // Lock page scroll by pinning the body in place. overflow: hidden on the body
+    // resets the scroll position on iOS Safari, so closing the menu jumped to the top.
+    const style = document.body.style;
+    if (open) {
+      lockedY = window.scrollY;
+      style.position = 'fixed';
+      style.top = `-${lockedY}px`;
+      style.left = '0';
+      style.right = '0';
+    } else {
+      style.position = style.top = style.left = style.right = '';
+      window.scrollTo({ top: lockedY, behavior: 'instant' });
+    }
+  }
+
+  burger?.addEventListener('click', () => {
+    setMenu(burger.getAttribute('aria-expanded') !== 'true');
   });
 
   window.addEventListener('scroll', () => {
+    // While the menu is open the body is pinned and scrollY reads 0; keep the header state
+    if (document.body.classList.contains('menu-open')) return;
     nav?.classList.toggle('is-scrolled', window.scrollY > 40);
   }, { passive: true });
 
   menu?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      burger?.setAttribute('aria-expanded', 'false');
-      menu.setAttribute('aria-hidden', 'true');
-      menu.inert = true;
-      burger?.classList.remove('is-open');
-      menu.classList.remove('is-open');
-      document.body.classList.remove('menu-open');
-    });
+    link.addEventListener('click', () => setMenu(false));
   });
 </script>
 
