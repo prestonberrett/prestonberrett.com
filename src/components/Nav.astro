@@ -108,13 +108,24 @@ function isActive(href: string) {
     top: 0; left: 0; right: 0;
     z-index: 100;
     height: var(--nav-h);
-    transition: background 300ms var(--smooth), backdrop-filter 300ms var(--smooth);
   }
-  .nav.is-scrolled {
+  /* The scrolled background lives on a pseudo-element. A backdrop-filter on .nav itself
+     makes it the containing block for the fixed .mobile-menu, which then collapses to the
+     header's height. */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background 300ms var(--smooth), border-color 300ms var(--smooth);
+  }
+  .nav.is-scrolled::before {
     background: rgba(12, 5, 21, 0.88);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--geo);
+    border-bottom-color: var(--geo);
   }
 
   .nav-inner {
