@@ -1,5 +1,6 @@
 ---
 const year = new Date().getFullYear();
+const years = new Date().getFullYear() - 2011; // career start: MarketStar, 2011
 ---
 
 <footer class="footer">
@@ -15,7 +16,7 @@ const year = new Date().getFullYear();
         <span class="logo-diamond" aria-hidden="true"></span>
         <span class="footer-name">Preston Berrett</span>
       </a>
-      <p class="footer-tagline">Software Engineer, 14+ years building enterprise applications.</p>
+      <p class="footer-tagline">Software Engineer, {years}+ years building enterprise applications.</p>
     </div>
 
     <nav class="footer-nav" aria-label="Footer navigation">
@@ -46,7 +47,7 @@ const year = new Date().getFullYear();
 
   <div class="footer-bottom">
     <div class="container">
-      <p>&copy; {year} Preston Berrett. Designed & built with intention.</p>
+      <p>&copy; {year} Preston Berrett. Built with Astro.</p>
     </div>
   </div>
 </footer>

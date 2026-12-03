@@ -1,8 +1,9 @@
 ---
 import Layout from '../layouts/Layout.astro';
+const years = new Date().getFullYear() - 2011; // career start: MarketStar, 2011
 ---
 
-<Layout title="Home" description="Preston Berrett, Software Engineer with 14+ years of experience building enterprise applications with 4D, Node.js, TypeScript, and AWS.">
+<Layout title="Home" description={`Preston Berrett, Software Engineer with ${years}+ years of experience building enterprise applications with 4D, Node.js, TypeScript, and AWS.`}>
   <!-- ─── HERO ─── -->
   <section class="hero">
     <!-- Geometric decoration -->
@@ -25,8 +26,8 @@ import Layout from '../layouts/Layout.astro';
       </h1>
 
       <p class="hero-sub s3">
-        I build and maintain enterprise software, from CI/CD pipelines<br />
-        to cloud migrations, with 14+ years in the field.
+        I keep a financial application running for roughly 250 accountants:<br />
+        300+ reports, the CI/CD pipeline that ships it, and its move from 4D to Node.js on AWS.
       </p>
 
       <div class="hero-actions s4">
@@ -50,7 +51,7 @@ import Layout from '../layouts/Layout.astro';
           <span class="teaser-num" aria-hidden="true">01</span>
           <div class="teaser-body">
             <h3>About Me</h3>
-            <p>The story behind the code: background, values, and what drives the work.</p>
+            <p>Experience, skills, and how I work.</p>
           </div>
           <span class="teaser-arrow" aria-hidden="true">→</span>
         </a>
@@ -59,7 +60,7 @@ import Layout from '../layouts/Layout.astro';
           <span class="teaser-num" aria-hidden="true">02</span>
           <div class="teaser-body">
             <h3>Contact</h3>
-            <p>Open to collaborations and conversations worth having.</p>
+            <p>Email me or use the contact form.</p>
           </div>
           <span class="teaser-arrow" aria-hidden="true">→</span>
         </a>
@@ -77,9 +78,8 @@ import Layout from '../layouts/Layout.astro';
           <em style="font-style: italic; color: var(--gold); font-weight: 300;">businesses run on</em>
         </h2>
         <p>
-          With 14 years of experience designing and developing robust software
-          applications, including database design and cloud migrations, I focus
-          on delivering scalable features and mentoring the teams that maintain them.
+          Since 2011 I've built and maintained business software, including
+          database design and cloud migrations, and I mentor the team that maintains it.
         </p>
         <a href="/about" class="link-arrow">
           Learn more about me <span aria-hidden="true">→</span>
@@ -88,7 +88,7 @@ import Layout from '../layouts/Layout.astro';
 
       <div class="intro-stats">
         <div class="stat">
-          <div class="stat-num">14<span>+</span></div>
+          <div class="stat-num">{years}<span>+</span></div>
           <div class="stat-label">Years of Experience</div>
         </div>
         <div class="stat">
@@ -96,7 +96,7 @@ import Layout from '../layouts/Layout.astro';
           <div class="stat-label">Reports Maintained</div>
         </div>
         <div class="stat">
-          <div class="stat-num">250</div>
+          <div class="stat-num">~250</div>
           <div class="stat-label">Accountants Supported Daily</div>
         </div>
       </div>
