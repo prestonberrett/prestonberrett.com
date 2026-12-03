@@ -75,15 +75,21 @@ function isActive(href: string) {
   const burger = document.getElementById('nav-burger');
   const menu   = document.getElementById('mobile-menu');
 
-  burger?.addEventListener('click', () => {
-    const isOpen = burger.getAttribute('aria-expanded') === 'true';
-    burger.setAttribute('aria-expanded', String(!isOpen));
-    menu?.setAttribute('aria-hidden', String(isOpen));
+  // The menu is a full-screen fixed overlay, so the page is not scroll-locked. Touching the
+  // body (overflow or position) resets the scroll position on iOS Safari.
+  function setMenu(open: boolean) {
+    if (!burger || !menu) return;
+    if (open === (burger.getAttribute('aria-expanded') === 'true')) return;
+    burger.setAttribute('aria-expanded', String(open));
+    menu.setAttribute('aria-hidden', String(!open));
     // Closed menu sits off-screen; inert keeps Tab from landing on its invisible links
-    if (menu) menu.inert = isOpen;
-    burger.classList.toggle('is-open', !isOpen);
-    menu?.classList.toggle('is-open', !isOpen);
-    document.body.classList.toggle('menu-open', !isOpen);
+    menu.inert = !open;
+    burger.classList.toggle('is-open', open);
+    menu.classList.toggle('is-open', open);
+  }
+
+  burger?.addEventListener('click', () => {
+    setMenu(burger.getAttribute('aria-expanded') !== 'true');
   });
 
   window.addEventListener('scroll', () => {
@@ -91,14 +97,7 @@ function isActive(href: string) {
   }, { passive: true });
 
   menu?.querySelectorAll('a').forEach(link => {
-    link.addEventListener('click', () => {
-      burger?.setAttribute('aria-expanded', 'false');
-      menu.setAttribute('aria-hidden', 'true');
-      menu.inert = true;
-      burger?.classList.remove('is-open');
-      menu.classList.remove('is-open');
-      document.body.classList.remove('menu-open');
-    });
+    link.addEventListener('click', () => setMenu(false));
   });
 </script>
 
@@ -108,13 +107,24 @@ function isActive(href: string) {
     top: 0; left: 0; right: 0;
     z-index: 100;
     height: var(--nav-h);
-    transition: background 300ms var(--smooth), backdrop-filter 300ms var(--smooth);
   }
-  .nav.is-scrolled {
+  /* The scrolled background lives on a pseudo-element. A backdrop-filter on .nav itself
+     makes it the containing block for the fixed .mobile-menu, which then collapses to the
+     header's height. */
+  .nav::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: transparent;
+    border-bottom: 1px solid transparent;
+    transition: background 300ms var(--smooth), border-color 300ms var(--smooth);
+  }
+  .nav.is-scrolled::before {
     background: rgba(12, 5, 21, 0.88);
     backdrop-filter: blur(18px);
     -webkit-backdrop-filter: blur(18px);
-    border-bottom: 1px solid var(--geo);
+    border-bottom-color: var(--geo);
   }
 
   .nav-inner {
@@ -238,6 +248,9 @@ function isActive(href: string) {
     justify-content: center;
     transform: translateX(100%);
     transition: transform 400ms var(--spring);
+    /* Keep touches on the menu from scrolling the page behind it */
+    overscroll-behavior: contain;
+    touch-action: none;
   }
   .mobile-menu.is-open { transform: translateX(0); }
 
