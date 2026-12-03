@@ -26,6 +26,16 @@ The dev server only accepts requests for hostnames it knows about. To open it at
 DEV_HOST=yourmachine.your-tailnet.ts.net
 ```
 
+### Running the dev server in a Docker container
+
+The dev server listens on `127.0.0.1` by default. Inside a Docker container that refuses forwarded connections, because Docker forwards published ports to the container's network interface, not its loopback. Set `DEV_BIND` in `.env` to listen on all interfaces:
+
+```sh
+DEV_BIND=0.0.0.0
+```
+
+Publish the port to the host's loopback only (for example `127.0.0.1:4321:4321` in Compose), so other machines can't reach it directly. Leave `DEV_BIND` unset when the dev server runs directly on your machine.
+
 ## Project structure
 
 ```text
