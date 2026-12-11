@@ -86,10 +86,18 @@ function isActive(href: string) {
     menu.inert = !open;
     burger.classList.toggle('is-open', open);
     menu.classList.toggle('is-open', open);
+    // Move keyboard focus into the menu when it opens
+    if (open) menu.querySelector('a')?.focus();
   }
 
   burger?.addEventListener('click', () => {
     setMenu(burger.getAttribute('aria-expanded') !== 'true');
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape' || burger?.getAttribute('aria-expanded') !== 'true') return;
+    setMenu(false);
+    burger.focus();
   });
 
   window.addEventListener('scroll', () => {

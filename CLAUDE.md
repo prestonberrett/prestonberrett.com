@@ -15,7 +15,7 @@ Use `pnpm` as the package manager (not npm or yarn).
 
 ## Architecture
 
-This is an **Astro 6** personal website with file-based routing and scoped CSS (no Tailwind or other CSS framework).
+This is an **Astro 7** personal website with file-based routing and scoped CSS (no Tailwind or other CSS framework).
 
 - `src/pages/` — File-based routes. Each `.astro` file becomes a URL path.
 - `src/layouts/` — Layout wrappers that provide the HTML shell (`<head>`, `<body>`, `<slot />`).

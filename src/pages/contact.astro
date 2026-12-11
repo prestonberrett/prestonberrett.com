@@ -53,6 +53,8 @@ import Layout from '../layouts/Layout.astro';
             <p class="field-error" id="message-error" hidden></p>
           </div>
 
+          <input type="text" name="_gotcha" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true" />
+
           <button type="submit" class="btn btn-primary submit-btn">
             <span class="btn-text">Send Message</span>
             <svg class="btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -118,6 +120,11 @@ import Layout from '../layouts/Layout.astro';
   const submitBtn  = form?.querySelector('.submit-btn') as HTMLButtonElement | null;
   const btnText    = submitBtn?.querySelector('.btn-text');
 
+  function setSending(sending: boolean) {
+    if (submitBtn) submitBtn.disabled = sending;
+    if (btnText) btnText.textContent = sending ? 'Sending…' : 'Send Message';
+  }
+
   type Field = HTMLInputElement | HTMLTextAreaElement;
 
   const EMPTY_MESSAGES: Record<string, string> = {
@@ -178,8 +185,7 @@ import Layout from '../layouts/Layout.astro';
       .filter(x => x.message);
     if (showErrors(invalid)) return;
 
-    if (submitBtn) submitBtn.disabled = true;
-    if (btnText) btnText.textContent = 'Sending…';
+    setSending(true);
 
     try {
       const res = await fetch(form.action, {
@@ -205,8 +211,7 @@ import Layout from '../layouts/Layout.astro';
         if (formErrors.length || !fieldErrors.length) {
           throw new Error(formErrors.map(x => x.message).filter(Boolean).join(' '));
         }
-        if (submitBtn) submitBtn.disabled = false;
-        if (btnText) btnText.textContent = 'Send Message';
+        setSending(false);
         return;
       }
       form.style.display = 'none';
@@ -222,8 +227,7 @@ import Layout from '../layouts/Layout.astro';
           'Something went wrong. Please try again, or email me directly.';
         errorMsg.hidden = false;
       }
-      if (submitBtn) submitBtn.disabled = false;
-      if (btnText) btnText.textContent = 'Send Message';
+      setSending(false);
     }
   });
 </script>
@@ -231,13 +235,12 @@ import Layout from '../layouts/Layout.astro';
 <style>
   /* ─── PAGE HERO ─── */
   .hero-orb {
-    position: absolute;
     bottom: -100px; left: -200px;
     width: 500px; height: 500px;
-    border-radius: 50%;
     background: radial-gradient(circle, rgba(123, 58, 237, 0.12) 0%, transparent 70%);
-    pointer-events: none;
   }
+  /* Spam honeypot: hidden from people, filled in by bots, rejected by Formspree */
+  .hp { display: none; }
   .hero-desc {
     font-size: clamp(1rem, 2vw, 1.1rem);
     color: var(--text-muted);
@@ -333,7 +336,6 @@ import Layout from '../layouts/Layout.astro';
     align-items: center;
     gap: var(--sp-5);
     padding: var(--sp-6);
-    background: var(--bg-raised);
     border: 1px solid var(--gold-dim);
     border-radius: 4px;
     background: var(--gold-glow);
